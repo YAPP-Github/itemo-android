@@ -1,0 +1,49 @@
+# ===== Gradle =====
+.gradle/
+build/
+# Gradle wrapper jar은 반드시 커밋해야 하므로 예외 처리
+!gradle/wrapper/gradle-wrapper.jar
+
+# ===== Kotlin =====
+# Kotlin 2.x 컴파일러 세션/캐시
+.kotlin/
+
+# ===== Local configuration (머신/개인별 설정) =====
+local.properties
+
+# ===== Secrets / Signing =====
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
+.env
+.env.*
+
+# ===== Android Studio / IntelliJ =====
+*.iml
+*.ipr
+*.iws
+out/
+# .idea는 개인 설정이 대부분이라 전체 무시하고, 팀 공유가 필요한 것만 예외로 둔다
+/.idea/*
+!/.idea/codeStyles/
+!/.idea/inspectionProfiles/
+
+# ===== Android build artifacts =====
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
+/*/release/
+output-metadata.json
+
+# ===== Logs / profiling =====
+*.log
+*.hprof
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
