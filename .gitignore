@@ -19,6 +19,9 @@ secrets.properties
 .env
 .env.*
 
+# Firebase 설정 파일
+google-services.json
+
 # ===== Android Studio / IntelliJ =====
 *.iml
 *.ipr
