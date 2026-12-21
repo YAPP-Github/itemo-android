@@ -8,4 +8,18 @@ plugins {
     // Firebase & Google Service
     alias(libs.plugins.google.services) apply false
     alias(libs.plugins.firebase.crashlytics) apply false
+
+    // Code style
+    alias(libs.plugins.ktlint) apply false
+}
+
+subprojects {
+    apply(plugin = "org.jlleitschuh.gradle.ktlint")
+}
+
+// included build(build-logic)는 루트에서 태스크 이름만으로는 실행되지 않으므로 연결한다.
+listOf("ktlintCheck", "ktlintFormat").forEach { name ->
+    tasks.register(name) {
+        dependsOn(gradle.includedBuild("build-logic").task(":convention:$name"))
+    }
 }

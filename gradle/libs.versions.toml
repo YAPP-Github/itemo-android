@@ -11,6 +11,7 @@ composeBom = "2026.02.01"
 firebaseBom = "35.3.0"
 googleServices = "4.6.0"
 firebaseCrashlyticsPlugin = "3.0.8"
+ktlint = "15.0.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -47,6 +48,9 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 # Firebase & Google Service
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlyticsPlugin" }
+
+# Code style
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 
 # build-logic에서 정의한 convention plugin (버전 없음)
 itemo-android-application = { id = "itemo.android.application" }
