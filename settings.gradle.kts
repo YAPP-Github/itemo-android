@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -24,3 +25,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "Itemo"
 include(":app")
+include(":feature")
+include(":core:domain")
+include(":core:data")
+include(":core:designsystem")
+include(":core:common")
