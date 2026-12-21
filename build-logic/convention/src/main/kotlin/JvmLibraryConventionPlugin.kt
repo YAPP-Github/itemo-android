@@ -15,7 +15,9 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
             targetCompatibility = ProjectConfig.JAVA_VERSION
         }
         extensions.configure<KotlinJvmProjectExtension> {
-            compilerOptions { jvmTarget.set(JvmTarget.fromTarget(ProjectConfig.JAVA_VERSION.toString())) }
+            compilerOptions {
+                jvmTarget.set(JvmTarget.fromTarget(ProjectConfig.JAVA_VERSION.toString()))
+            }
         }
     }
 }
