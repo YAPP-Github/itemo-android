@@ -30,8 +30,6 @@ android {
 
 dependencies {
     implementation(project(":feature"))
-    implementation(project(":core:data"))
-    implementation(project(":core:designsystem"))
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
