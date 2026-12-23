@@ -5,7 +5,7 @@ import org.gradle.kotlin.dsl.configure
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 
-/** Android 의존성이 없는 순수 Kotlin 모듈(:core:domain, :core:common)용. */
+/** Android 의존성이 없는 순수 Kotlin 모듈(:core:common)용. */
 class JvmLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("org.jetbrains.kotlin.jvm")
