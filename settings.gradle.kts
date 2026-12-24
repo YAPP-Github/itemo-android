@@ -30,6 +30,7 @@ dependencyResolutionManagement {
 rootProject.name = "Itemo"
 include(":app")
 include(":feature")
+include(":core:cutout")
 include(":core:data")
 include(":core:designsystem")
 include(":core:common")
