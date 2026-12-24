@@ -5,3 +5,10 @@ plugins {
 android {
     namespace = "com.ntoy.itemo.core.cutout"
 }
+
+dependencies {
+    // - subject segmentation library
+    implementation(libs.mediapipe.tasks.vision)
+
+    implementation(libs.kotlinx.coroutines.android)
+}

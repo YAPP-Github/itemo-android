@@ -16,6 +16,7 @@ credentials = "1.6.0"
 googleid = "1.2.1"
 kakaoSdk = "2.26.0"
 coroutines = "1.11.0"
+mediapipeTasksVision = "1.4.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -48,6 +49,9 @@ kakao-user = { group = "com.kakao.sdk", name = "v2-user", version.ref = "kakaoSd
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
 kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
 compose-gradlePlugin = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin" }
+
+# AI 모델 실행 (:core:cutout에서만 사용)
+mediapipe-tasks-vision = { group = "com.google.mediapipe", name = "tasks-vision", version.ref = "mediapipeTasksVision" }
 
 # Firebase Crashlytics & Analytics
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }

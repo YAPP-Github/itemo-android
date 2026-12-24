@@ -35,6 +35,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // debug 용 apk는 arm64-v8a 아키텍처 호환 라이브러리만 추가한다.
+            // - 모든 아키텍처 지원 시 apk 사이즈가 커지게 됨.
+            ndk { abiFilters += "arm64-v8a" }
+        }
         release {
             optimization {
                 enable = true
