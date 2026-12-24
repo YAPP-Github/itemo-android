@@ -47,6 +47,11 @@ android {
             }
         }
     }
+
+    androidResources {
+        // :core:cutout의 AI 모델 파일을 압축하지 않고 넣는다.
+        noCompress += "task"
+    }
 }
 
 dependencies {
