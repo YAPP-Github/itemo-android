@@ -3,18 +3,15 @@ package com.ntoy.itemo.core.data.auth
 import android.app.Activity
 import kotlin.coroutines.cancellation.CancellationException
 
-internal class DefaultAuthRepository(dataSources: List<SocialAuthDataSource>) : AuthRepository {
+internal class AuthRepositoryImpl(dataSources: List<SocialAuthDataSource>) : AuthRepository {
 
     private val dataSources = dataSources.associateBy { it.provider }
 
     override suspend fun signIn(provider: AuthProvider, activity: Activity): SocialLoginResult =
-        try {
-            dataSourceOf(provider).signIn(activity)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            SocialLoginResult.Failure.Unknown(e)
-        }
+        runCatching { dataSourceOf(provider).signIn(activity) }
+            .getOrElse {
+                if (it is CancellationException) throw it else SocialLoginResult.Failure.Unknown(it)
+            }
 
     override suspend fun signOut(provider: AuthProvider, activity: Activity) {
         dataSourceOf(provider).signOut(activity)

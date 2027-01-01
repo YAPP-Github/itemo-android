@@ -16,9 +16,9 @@ interface AuthRepository {
 }
 
 /** Hilt 들어오면 그때 수정하겠습니다요! */
-fun createAuthRepository(): AuthRepository = DefaultAuthRepository(
+fun createAuthRepository(): AuthRepository = AuthRepositoryImpl(
     dataSources = listOf(
-        GoogleSignInDataSource(webClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID),
-        KakaoSignInDataSource()
+        GoogleSignInDataSourceImpl(webClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID),
+        KakaoSignInDataSourceImpl()
     )
 )

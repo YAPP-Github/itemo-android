@@ -16,34 +16,15 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  *
  * SDK 초기화(KakaoSdk.init)와 네이티브 앱 키는 :app 모듈의 Application이 담당한다.
  */
-internal class KakaoSignInDataSource : SocialAuthDataSource {
+internal class KakaoSignInDataSourceImpl : SocialAuthDataSource {
 
     override val provider = AuthProvider.KAKAO
 
     override suspend fun signIn(activity: Activity): SocialLoginResult {
         if (!isConfigured()) return SocialLoginResult.Failure.NotConfigured
 
-        return try {
-            val token = login(activity)
-            // 프로필은 없어도 로그인은 성공으로 본다. (동의 항목에 따라 비어 있을 수 있다)
-            val profile = runCatching { fetchProfile() }.getOrNull()
-            SocialLoginResult.Success(
-                provider = provider,
-                token = token.accessToken,
-                displayName = profile?.first,
-                profileImageUrl = profile?.second
-            )
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: ClientError) {
-            if (e.reason == ClientErrorCause.Cancelled) {
-                SocialLoginResult.Failure.Cancelled
-            } else {
-                SocialLoginResult.Failure.Unknown(e)
-            }
-        } catch (e: Exception) {
-            SocialLoginResult.Failure.Unknown(e)
-        }
+        return runCatching { requestLogin(activity) }
+            .getOrElse { it.toFailure() }
     }
 
     override suspend fun signOut(activity: Activity) {
@@ -54,26 +35,46 @@ internal class KakaoSignInDataSource : SocialAuthDataSource {
         }
     }
 
+    private suspend fun requestLogin(activity: Activity): SocialLoginResult.Success {
+        val token = login(activity)
+        // 프로필은 없어도 로그인은 성공으로 본다. (동의 항목에 따라 비어 있을 수 있다)
+        val profile = runCatching { fetchProfile() }.getOrNull()
+        return SocialLoginResult.Success(
+            provider = provider,
+            token = token.accessToken,
+            displayName = profile?.first,
+            profileImageUrl = profile?.second
+        )
+    }
+
+    /** 카카오톡이 있으면 톡으로, 톡 로그인이 (취소 외의 이유로) 실패하면 카카오계정(웹)으로 로그인한다. */
     private suspend fun login(activity: Activity): OAuthToken {
         val client = UserApiClient.instance
         if (client.isKakaoTalkLoginAvailable(activity)) {
-            try {
-                return awaitToken { callback ->
-                    client.loginWithKakaoTalk(activity, callback = callback)
-                }
-            } catch (e: ClientError) {
-                // 톡에서 사용자가 직접 취소한 경우에는 웹 로그인으로 넘어가지 않는다.
-                if (e.reason == ClientErrorCause.Cancelled) throw e
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                // 그 외 오류(톡 미연결 등)는 카카오계정 로그인으로 폴백한다.
+            val tokenResult = runCatching {
+                awaitToken { callback -> client.loginWithKakaoTalk(activity, callback = callback) }
             }
+
+            tokenResult
+                .onSuccess { return it }
+                // 사용자가 직접 취소했거나 코루틴이 취소된 경우에는 웹 로그인으로 넘어가지 않는다.
+                .onFailure { if (it is CancellationException || it.isUserCancel) throw it }
         }
+
         return awaitToken { callback ->
             client.loginWithKakaoAccount(activity, callback = callback)
         }
     }
+
+    /** runCatching은 코루틴 취소까지 잡으므로 취소만 다시 던진다. */
+    private fun Throwable.toFailure(): SocialLoginResult.Failure = when {
+        this is CancellationException -> throw this
+        isUserCancel -> SocialLoginResult.Failure.Cancelled
+        else -> SocialLoginResult.Failure.Unknown(this)
+    }
+
+    private val Throwable.isUserCancel: Boolean
+        get() = this is ClientError && reason == ClientErrorCause.Cancelled
 
     private suspend fun awaitToken(start: ((OAuthToken?, Throwable?) -> Unit) -> Unit): OAuthToken =
         suspendCancellableCoroutine { continuation ->
