@@ -9,6 +9,7 @@ import com.ntoy.itemo.core.cutout.engine.CutoutEngine
 import com.ntoy.itemo.core.cutout.engine.MagicTouchEngine
 import com.ntoy.itemo.core.cutout.input.CutoutPrompt
 import com.ntoy.itemo.core.cutout.mask.MaskMergeUtil
+import com.ntoy.itemo.core.cutout.mask.MaskUtil
 import com.ntoy.itemo.core.cutout.util.BitmapUtil
 import java.util.concurrent.Executors
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -21,7 +22,8 @@ import kotlinx.coroutines.withContext
  * 사용 순서
  * 1. [setPhoto]: 누끼를 딸 이미지를 setup한다.
  * 2. [addPrompt]: prompt를 추가하여, 이미지에서 누끼를 딴다.
- * 3. [close]: session을 종료한다.
+ * 3. [renderCutoutBitmap]: 누끼가 적용된 이미지를 만든다.
+ * 4. [close]: session을 종료한다.
  *
  * 전체 세션 중 [undo], [redo]로 누끼 처리 history를 관리할 수 있다.
  */
@@ -126,6 +128,24 @@ class CutoutSession(context: Context) : AutoCloseable {
         val history = editing?.history ?: return@runSafely CutoutResult.Failure.NotReady
         history.redo()
         success(history)
+    }
+
+    /**
+     * 현재 Mask를 적용해, 배경을 투명하게 만든 bitmap을 반환한다.
+     *
+     * - 긴 변은 [IMAGE_MAX_SIDE]를 넘지 않는다.
+     * - 설정된 사진이나 반영된 prompt가 없거나, 생성에 실패하면 null.
+     */
+    @CheckResult
+    suspend fun renderCutoutBitmap(): Bitmap? = withContext(engineDispatcher) {
+        try {
+            val editing = editing ?: return@withContext null
+            val mask = editing.history.currentMask() ?: return@withContext null
+            MaskUtil.applyMask(photo = editing.image, mask = mask)
+        } catch (e: Throwable) {
+            Log.e(TAG, "failed to render cutout bitmap.", e)
+            null
+        }
     }
 
     /**
