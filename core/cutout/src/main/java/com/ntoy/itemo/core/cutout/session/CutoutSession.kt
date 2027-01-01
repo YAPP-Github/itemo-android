@@ -8,6 +8,7 @@ import com.google.mediapipe.tasks.core.Delegate
 import com.ntoy.itemo.core.cutout.engine.CutoutEngine
 import com.ntoy.itemo.core.cutout.engine.MagicTouchEngine
 import com.ntoy.itemo.core.cutout.input.CutoutPrompt
+import com.ntoy.itemo.core.cutout.mask.MaskMergeUtil
 import com.ntoy.itemo.core.cutout.util.BitmapUtil
 import java.util.concurrent.Executors
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -90,7 +91,16 @@ class CutoutSession(context: Context) : AutoCloseable {
         val prompts = history.appliedPrompts + prompt
         val inferredMask = editing.engine.segment(prompts)
 
-        history.add(prompt, inferredMask)
+        // 모델 결과에서 만진 곳의 변화만 현재 Mask에 합친다.
+        // - 첫 prompt는 합칠 Mask가 없으므로 모델 결과를 그대로 쓴다.
+        val currentMask = history.currentMask()
+        val mask = if (currentMask == null) {
+            inferredMask
+        } else {
+            MaskMergeUtil.mergeTouched(current = currentMask, next = inferredMask, prompt = prompt)
+        }
+
+        history.add(prompt, mask)
         success(history)
     }
 
