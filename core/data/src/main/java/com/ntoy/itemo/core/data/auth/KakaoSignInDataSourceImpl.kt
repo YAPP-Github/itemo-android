@@ -37,11 +37,13 @@ internal class KakaoSignInDataSourceImpl : SocialAuthDataSource {
 
     private suspend fun requestLogin(activity: Activity): SocialLoginResult.Success {
         val token = login(activity)
+        // ID 토큰은 카카오 콘솔에서 OpenID Connect를 활성화해야 발급된다. 꺼져 있으면 null이다.
+        val idToken = checkNotNull(token.idToken) { ID_TOKEN_MISSING_MESSAGE }
         // 프로필은 없어도 로그인은 성공으로 본다. (동의 항목에 따라 비어 있을 수 있다)
         val profile = runCatching { fetchProfile() }.getOrNull()
         return SocialLoginResult.Success(
             provider = provider,
-            token = token.accessToken,
+            token = idToken,
             displayName = profile?.first,
             profileImageUrl = profile?.second
         )
@@ -104,4 +106,9 @@ internal class KakaoSignInDataSourceImpl : SocialAuthDataSource {
 
     // Application에서 KakaoSdk.init이 호출되지 않았으면(키 없음) appKey 접근이 예외를 던진다.
     private fun isConfigured(): Boolean = runCatching { KakaoSdk.appKey }.isSuccess
+
+    private companion object {
+        const val ID_TOKEN_MISSING_MESSAGE =
+            "카카오 ID 토큰이 없습니다. 카카오 개발자 콘솔에서 OpenID Connect 활성화를 확인하세요."
+    }
 }

@@ -7,9 +7,8 @@ sealed interface SocialLoginResult {
      * 소셜 로그인 SDK가 돌려준 결과.
      *
      * 아직 자체 서버 연동이 없으므로 SDK 결과를 그대로 담는다.
-     * [token]의 종류는 provider마다 다르다. (서버 연동 시 검증 방식이 달라진다)
-     * - GOOGLE: Google ID 토큰 (JWT)
-     * - KAKAO: 카카오 액세스 토큰
+     * [token]은 provider가 발급한 ID 토큰(JWT)이다. 서버 연동 시 서명으로 검증한다.
+     * 카카오는 콘솔에서 OpenID Connect를 활성화해야 발급된다.
      */
     data class Success(
         val provider: AuthProvider,
