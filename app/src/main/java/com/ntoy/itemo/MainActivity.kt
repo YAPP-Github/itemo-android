@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
+import com.ntoy.itemo.core.designsystem.theme.ItemoTheme
 import com.ntoy.itemo.feature.login.LoginRoute
-import com.ntoy.itemo.ui.theme.ItemoTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
