@@ -176,13 +176,15 @@ private fun LoginError.messageRes(): Int = when (this) {
     LoginError.FAILED -> R.string.login_error_failed
 }
 
+private const val ACTIVITY_REQUIRED_MESSAGE = "LoginRoute는 Activity 안에서 사용해야 합니다."
+
 private fun Context.findActivity(): Activity {
     var context = this
     while (context is ContextWrapper) {
         if (context is Activity) return context
         context = context.baseContext
     }
-    error("LoginRoute는 Activity 안에서 사용해야 합니다.")
+    error(ACTIVITY_REQUIRED_MESSAGE)
 }
 
 @Preview(showBackground = true)

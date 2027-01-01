@@ -85,7 +85,7 @@ internal class KakaoSignInDataSourceImpl : SocialAuthDataSource {
                     error != null -> continuation.resumeWithException(error)
                     token != null -> continuation.resume(token)
                     else -> continuation.resumeWithException(
-                        IllegalStateException("카카오 토큰이 비어 있습니다.")
+                        IllegalStateException(TOKEN_EMPTY_MESSAGE)
                     )
                 }
             }
@@ -108,6 +108,7 @@ internal class KakaoSignInDataSourceImpl : SocialAuthDataSource {
     private fun isConfigured(): Boolean = runCatching { KakaoSdk.appKey }.isSuccess
 
     private companion object {
+        const val TOKEN_EMPTY_MESSAGE = "카카오 토큰이 비어 있습니다."
         const val ID_TOKEN_MISSING_MESSAGE =
             "카카오 ID 토큰이 없습니다. 카카오 개발자 콘솔에서 OpenID Connect 활성화를 확인하세요."
     }

@@ -18,5 +18,9 @@ internal class AuthRepositoryImpl(dataSources: List<SocialAuthDataSource>) : Aut
     }
 
     private fun dataSourceOf(provider: AuthProvider): SocialAuthDataSource =
-        checkNotNull(dataSources[provider]) { "$provider 데이터 소스가 등록되지 않았습니다." }
+        checkNotNull(dataSources[provider]) { dataSourceNotRegistered(provider) }
+
+    private companion object {
+        fun dataSourceNotRegistered(provider: AuthProvider) = "$provider 데이터 소스가 등록되지 않았습니다."
+    }
 }

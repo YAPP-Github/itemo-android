@@ -47,7 +47,7 @@ internal class GoogleSignInDataSourceImpl(private val webClientId: String) : Soc
         check(
             credential is CustomCredential &&
                 credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-        ) { "Google ID 토큰 자격 증명이 아닙니다: ${credential.type}" }
+        ) { notGoogleIdTokenMessage(credential.type) }
 
         return GoogleIdTokenCredential.createFrom(credential.data)
     }
@@ -65,5 +65,9 @@ internal class GoogleSignInDataSourceImpl(private val webClientId: String) : Soc
         is GetCredentialCancellationException -> SocialLoginResult.Failure.Cancelled
         is NoCredentialException -> SocialLoginResult.Failure.NoAccount
         else -> SocialLoginResult.Failure.Unknown(this)
+    }
+
+    private companion object {
+        fun notGoogleIdTokenMessage(type: String) = "Google ID 토큰 자격 증명이 아닙니다: $type"
     }
 }
