@@ -5,9 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.ntoy.itemo.core.data.auth.AuthException
 import com.ntoy.itemo.core.data.auth.AuthProvider
 import com.ntoy.itemo.core.data.auth.AuthRepository
+import com.ntoy.itemo.core.data.auth.SocialLoginResult
 import com.ntoy.itemo.core.data.auth.createAuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,13 +24,10 @@ class LoginViewModel(private val repository: AuthRepository) : ViewModel() {
         _uiState.value = LoginUiState.Loading(provider)
 
         viewModelScope.launch {
-            repository.signIn(provider, activity)
-                .onSuccess { result ->
-                    _uiState.value = LoginUiState.SignedIn(result)
-                }
-                .onFailure { throwable ->
-                    _uiState.value = LoginUiState.SignedOut(throwable.toLoginError())
-                }
+            _uiState.value = when (val result = repository.signIn(provider, activity)) {
+                is SocialLoginResult.Success -> LoginUiState.SignedIn(result)
+                is SocialLoginResult.Failure -> LoginUiState.SignedOut(result.toLoginError())
+            }
         }
     }
 
@@ -44,11 +41,11 @@ class LoginViewModel(private val repository: AuthRepository) : ViewModel() {
     }
 
     // 취소는 사용자가 의도한 동작이라 오류로 표시하지 않는다.
-    private fun Throwable.toLoginError(): LoginError? = when (this) {
-        is AuthException.Cancelled -> null
-        is AuthException.NotConfigured -> LoginError.NOT_CONFIGURED
-        is AuthException.NoAccount -> LoginError.NO_ACCOUNT
-        else -> LoginError.FAILED
+    private fun SocialLoginResult.Failure.toLoginError(): LoginError? = when (this) {
+        SocialLoginResult.Failure.Cancelled -> null
+        SocialLoginResult.Failure.NotConfigured -> LoginError.NOT_CONFIGURED
+        SocialLoginResult.Failure.NoAccount -> LoginError.NO_ACCOUNT
+        is SocialLoginResult.Failure.Unknown -> LoginError.FAILED
     }
 
     companion object {

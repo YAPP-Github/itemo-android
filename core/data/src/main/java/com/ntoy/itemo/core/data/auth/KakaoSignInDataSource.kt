@@ -21,30 +21,33 @@ internal class KakaoSignInDataSource : SocialAuthDataSource {
     override val provider = AuthProvider.KAKAO
 
     override suspend fun signIn(activity: Activity): SocialLoginResult {
-        ensureConfigured()
+        if (!isConfigured()) return SocialLoginResult.Failure.NotConfigured
 
-        val token = try {
-            login(activity)
+        return try {
+            val token = login(activity)
+            // 프로필은 없어도 로그인은 성공으로 본다. (동의 항목에 따라 비어 있을 수 있다)
+            val profile = runCatching { fetchProfile() }.getOrNull()
+            SocialLoginResult.Success(
+                provider = provider,
+                token = token.accessToken,
+                displayName = profile?.first,
+                profileImageUrl = profile?.second
+            )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: ClientError) {
-            throw if (e.reason == ClientErrorCause.Cancelled) {
-                AuthException.Cancelled(AuthProvider.KAKAO)
+            if (e.reason == ClientErrorCause.Cancelled) {
+                SocialLoginResult.Failure.Cancelled
             } else {
-                AuthException.Failed(AuthProvider.KAKAO, e)
+                SocialLoginResult.Failure.Unknown(e)
             }
+        } catch (e: Exception) {
+            SocialLoginResult.Failure.Unknown(e)
         }
-
-        // 프로필은 없어도 로그인은 성공으로 본다. (동의 항목에 따라 비어 있을 수 있다)
-        val profile = runCatching { fetchProfile() }.getOrNull()
-        return SocialLoginResult(
-            provider = AuthProvider.KAKAO,
-            token = token.accessToken,
-            displayName = profile?.first,
-            profileImageUrl = profile?.second
-        )
     }
 
     override suspend fun signOut(activity: Activity) {
-        ensureConfigured()
+        if (!isConfigured()) return
         suspendCancellableCoroutine { continuation ->
             // 토큰이 이미 만료돼 error가 와도 로컬 토큰은 지워지므로 결과는 무시한다.
             UserApiClient.instance.logout { continuation.resume(Unit) }
@@ -99,9 +102,5 @@ internal class KakaoSignInDataSource : SocialAuthDataSource {
         }
 
     // Application에서 KakaoSdk.init이 호출되지 않았으면(키 없음) appKey 접근이 예외를 던진다.
-    private fun ensureConfigured() {
-        if (runCatching { KakaoSdk.appKey }.isFailure) {
-            throw AuthException.NotConfigured(AuthProvider.KAKAO)
-        }
-    }
+    private fun isConfigured(): Boolean = runCatching { KakaoSdk.appKey }.isSuccess
 }

@@ -9,5 +9,5 @@ sealed interface LoginUiState {
 
     data class Loading(val provider: AuthProvider) : LoginUiState
 
-    data class SignedIn(val result: SocialLoginResult) : LoginUiState
+    data class SignedIn(val result: SocialLoginResult.Success) : LoginUiState
 }

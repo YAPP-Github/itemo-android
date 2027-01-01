@@ -7,11 +7,10 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
-import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
-import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Credential Manager 기반 "Google로 로그인".
@@ -27,10 +26,19 @@ internal class GoogleSignInDataSource(private val webClientId: String) : SocialA
     override val provider = AuthProvider.GOOGLE
 
     override suspend fun signIn(activity: Activity): SocialLoginResult {
-        if (webClientId.isBlank()) throw AuthException.NotConfigured(provider)
+        if (webClientId.isBlank()) return SocialLoginResult.Failure.NotConfigured
 
-        val credential = requestCredential(activity)
-        return parseGoogleIdToken(credential).toLoginResult()
+        return try {
+            parseGoogleIdToken(requestCredential(activity)).toSuccess()
+        } catch (e: GetCredentialCancellationException) {
+            SocialLoginResult.Failure.Cancelled
+        } catch (e: NoCredentialException) {
+            SocialLoginResult.Failure.NoAccount
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            SocialLoginResult.Failure.Unknown(e)
+        }
     }
 
     /** 기기에 저장된 자격 증명 상태를 지운다. 다음 로그인 때 계정 선택이 다시 뜬다. */
@@ -44,30 +52,18 @@ internal class GoogleSignInDataSource(private val webClientId: String) : SocialA
             .addCredentialOption(GetSignInWithGoogleOption.Builder(webClientId).build())
             .build()
 
-        return try {
-            CredentialManager.create(activity).getCredential(activity, request).credential
-        } catch (e: GetCredentialCancellationException) {
-            throw AuthException.Cancelled(provider)
-        } catch (e: NoCredentialException) {
-            throw AuthException.NoAccount(provider, e)
-        } catch (e: GetCredentialException) {
-            throw AuthException.Failed(provider, e)
-        }
+        return CredentialManager.create(activity).getCredential(activity, request).credential
     }
 
     private fun parseGoogleIdToken(credential: Credential): GoogleIdTokenCredential {
         val isGoogleIdToken = credential is CustomCredential &&
             credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-        if (!isGoogleIdToken) throw AuthException.Failed(provider)
+        check(isGoogleIdToken) { "Google ID 토큰 자격 증명이 아닙니다: ${credential.type}" }
 
-        return try {
-            GoogleIdTokenCredential.createFrom(credential.data)
-        } catch (e: GoogleIdTokenParsingException) {
-            throw AuthException.Failed(provider, e)
-        }
+        return GoogleIdTokenCredential.createFrom(credential.data)
     }
 
-    private fun GoogleIdTokenCredential.toLoginResult() = SocialLoginResult(
+    private fun GoogleIdTokenCredential.toSuccess() = SocialLoginResult.Success(
         provider = provider,
         token = idToken,
         displayName = displayName,

@@ -6,7 +6,7 @@ import android.app.Activity
 internal interface SocialAuthDataSource {
     val provider: AuthProvider
 
-    /** 실패는 [AuthException]으로 던진다. */
+    /** 실패는 [SocialLoginResult.Failure]로 돌려준다. (코루틴 취소만 예외로 전파한다) */
     suspend fun signIn(activity: Activity): SocialLoginResult
 
     suspend fun signOut(activity: Activity)

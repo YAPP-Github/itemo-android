@@ -7,18 +7,14 @@ internal class DefaultAuthRepository(dataSources: List<SocialAuthDataSource>) : 
 
     private val dataSources = dataSources.associateBy { it.provider }
 
-    override suspend fun signIn(
-        provider: AuthProvider,
-        activity: Activity
-    ): Result<SocialLoginResult> = try {
-        Result.success(dataSourceOf(provider).signIn(activity))
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: AuthException) {
-        Result.failure(e)
-    } catch (e: Exception) {
-        Result.failure(AuthException.Failed(provider, e))
-    }
+    override suspend fun signIn(provider: AuthProvider, activity: Activity): SocialLoginResult =
+        try {
+            dataSourceOf(provider).signIn(activity)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            SocialLoginResult.Failure.Unknown(e)
+        }
 
     override suspend fun signOut(provider: AuthProvider, activity: Activity) {
         dataSourceOf(provider).signOut(activity)
