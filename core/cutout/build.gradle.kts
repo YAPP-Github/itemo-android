@@ -27,4 +27,5 @@ dependencies {
     implementation(libs.mediapipe.tasks.vision)
 
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.core.ktx)
 }
