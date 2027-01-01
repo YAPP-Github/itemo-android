@@ -10,6 +10,12 @@ val localProperties = gradleLocalProperties(rootDir, providers)
 val googleWebClientId = checkNotNull(localProperties.getProperty("GOOGLE_WEB_CLIENT_ID")) {
     "local.properties에 GOOGLE_WEB_CLIENT_ID가 없습니다."
 }
+val devBaseUrl = checkNotNull(localProperties.getProperty("DEV_BASE_URL")) {
+    "local.properties에 DEV_BASE_URL이 없습니다."
+}
+val prodBaseUrl = checkNotNull(localProperties.getProperty("PROD_BASE_URL")) {
+    "local.properties에 PROD_BASE_URL이 없습니다."
+}
 
 android {
     namespace = "com.ntoy.itemo.core.data"
@@ -20,6 +26,15 @@ android {
 
     defaultConfig {
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField("String", "BASE_URL", "\"$devBaseUrl\"")
+        }
+        release {
+            buildConfigField("String", "BASE_URL", "\"$prodBaseUrl\"")
+        }
     }
 }
 

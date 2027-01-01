@@ -38,19 +38,27 @@ jobs:
           fi
           printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
 
-      # Repository secret으로 등록한 소셜 로그인 키를 local.properties로 만든다.
+      # Repository secret으로 등록한 소셜 로그인 키와 서버 주소를 local.properties로 만든다.
       - name: Create local.properties
         env:
           GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
           KAKAO_NATIVE_APP_KEY: ${{ secrets.KAKAO_NATIVE_APP_KEY }}
+          DEV_BASE_URL: ${{ secrets.DEV_BASE_URL }}
+          PROD_BASE_URL: ${{ secrets.PROD_BASE_URL }}
         run: |
           if [ -z "$GOOGLE_WEB_CLIENT_ID" ] || [ -z "$KAKAO_NATIVE_APP_KEY" ]; then
             echo "::error::GOOGLE_WEB_CLIENT_ID 또는 KAKAO_NATIVE_APP_KEY secret이 없습니다."
             exit 1
           fi
+          if [ -z "$DEV_BASE_URL" ] || [ -z "$PROD_BASE_URL" ]; then
+            echo "::error::DEV_BASE_URL 또는 PROD_BASE_URL secret이 없습니다."
+            exit 1
+          fi
           {
             echo "GOOGLE_WEB_CLIENT_ID=$GOOGLE_WEB_CLIENT_ID"
             echo "KAKAO_NATIVE_APP_KEY=$KAKAO_NATIVE_APP_KEY"
+            echo "DEV_BASE_URL=$DEV_BASE_URL"
+            echo "PROD_BASE_URL=$PROD_BASE_URL"
           } > local.properties
 
       - name: Build debug APK
