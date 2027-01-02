@@ -43,6 +43,10 @@ captures/
 /*/release/
 output-metadata.json
 
+# ===== AI models =====
+# 용량이 커서 커밋하지 않고 빌드할 때 내려받는다
+*.task
+
 # ===== Logs / profiling =====
 *.log
 *.hprof
@@ -50,3 +54,4 @@ output-metadata.json
 # ===== OS =====
 .DS_Store
 Thumbs.db
+/core/cutout/src/main/assets/magic_touch.task

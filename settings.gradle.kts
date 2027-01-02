@@ -20,12 +20,17 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Kakao SDK 저장소
+        maven("https://devrepo.kakao.com/nexus/content/groups/public/") {
+            content { includeGroup("com.kakao.sdk") }
+        }
     }
 }
 
 rootProject.name = "Itemo"
 include(":app")
 include(":feature")
+include(":core:cutout")
 include(":core:data")
 include(":core:designsystem")
 include(":core:common")
